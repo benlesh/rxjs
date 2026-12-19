@@ -476,7 +476,7 @@ Status meanings:
 
 ## D-023 — Keep RxJS map and filter overloads on exact Symbol keys
 
-- **Status:** Accepted
+- **Status:** Superseded by D-059
 - **Decision:** The RxJS `map` and `filter` contracts are installed only under
   their exported exact Symbol keys. Their RxJS forms preserve the projection
   or predicate index and optional `thisArg`; `filter` also preserves Boolean
@@ -492,6 +492,10 @@ Status meanings:
   distinction for `filter`. Projection and predicate errors terminate the
   shared operator activation. Concurrent observers share one upstream
   activation and one index sequence under the platform lifecycle.
+- **Reason superseded:** RxJS Next removes callback `thisArg` parameters rather
+  than carrying this RxJS 7 convenience into the new API. Closures and
+  `Function.prototype.bind` express the same receiver capture without forcing
+  every operator notification through `Function.prototype.call`.
 
 ## D-024 — Let finite take cancel synchronous upstream work before its limit
 
@@ -1421,8 +1425,10 @@ Status meanings:
 
 - **Status:** Accepted
 - **Decision:** The root README reports `master` CI, release readiness, pinned
-  Observable WPT, npm `latest` and `next`, downloads, license, and attested
-  OpenSSF Scorecard status through source-linked badges. It distinguishes the
+  Observable WPT, npm `latest` and `next`, downloads, and license through
+  source-linked badges. The security-assurance document presents OpenSSF
+  Scorecard as a contextual repository-hygiene signal rather than a headline
+  release claim. It distinguishes the
   planned `9.0.0-beta.0` from the older prerelease currently on npm `next` and
   does not instruct users to install RxJS 9 from that tag before publication.
 - **Security automation:** A weekly and `master`-push Scorecard workflow
@@ -1441,3 +1447,69 @@ Status meanings:
   is a repository-rules administration step after its first run. This decision
   changes no runtime API, export, type, package artifact, or `apps/rxjs.dev`
   boundary.
+
+## D-057 — Use a single-maintainer, reproducible, manually authorized staged release
+
+- **Status:** Superseded by D-058
+- **Decision:** The repository briefly implemented generated release PRs,
+  two-build qualification, stage-only npm OIDC, private npm staging, typed
+  digest authorization, and automated finalization.
+- **Reason superseded:** The mechanism optimized for maximum assurance without
+  meeting the maintainer's primary usability requirement. More importantly,
+  npm cannot configure trusted publishing or staged publishing for a package
+  that does not already exist. Three first-release packages do not yet have
+  public registry records, so the proposed four-package private staging flow
+  could not perform the initial beta release it was designed for. Dry runs did
+  not expose that registry prerequisite.
+- **Consequence:** The GitHub App was deleted before publication. No package was
+  staged or published by this design. Its App, OIDC, staging, qualification,
+  doctor, and finalizer implementation is removed rather than retained as an
+  inactive alternate release path.
+
+## D-058 — Publish betas with one local interactive command
+
+- **Status:** Accepted
+- **Decision:** Ben Lesh remains the sole required author, reviewer, merger,
+  release operator, and security responder. All four packages keep one exact
+  synchronized version. From a clean local `master` checkout that exactly
+  matches its remote, Ben runs `pnpm release:beta <9.0.0-beta.N>`.
+- **Publication boundary:** The command validates versions and repository
+  state, runs release and package gates, packs all four packages, prints their
+  SHA-512 integrities, and runs `npm publish --dry-run`. It then requires the
+  exact version as confirmation and calls interactive `npm publish` under
+  `next`, allowing npm to request OTP/WebAuthn for each package. Supporting
+  packages publish first and `rxjs` publishes last.
+- **Credentials:** CI has no npm publishing credential. The command refuses CI,
+  non-interactive terminals, and `NPM_TOKEN` or `NODE_AUTH_TOKEN` environment
+  credentials. Package publishing access requires two-factor authentication
+  and disallows automation tokens after the three new scoped packages have
+  been initialized.
+- **Recovery and verification:** A rerun skips an already-published package only
+  when npm's registry integrity matches the freshly packed tarball. Any byte
+  mismatch stops. Success requires all four `next` tags to resolve to the exact
+  version while `rxjs@latest` remains on RxJS 7.
+- **Tradeoff:** The process trusts the maintainer's local machine and npm
+  authentication and does not provide private staging or automatic npm
+  provenance. That explicit, understandable boundary is accepted over a more
+  complicated workflow whose incremental protection does not justify its
+  operational and bootstrap costs for the current sole-maintainer release.
+- **Scope:** Stable `9.0.0`, promotion to `latest`, and future reconsideration
+  of registry-supported trusted publishing remain separate decisions.
+
+## D-059 — Remove callback `thisArg` parameters from RxJS Next
+
+- **Status:** Accepted
+- **Decision:** RxJS Next callback APIs do not accept a separate `thisArg`.
+  Remove the parameter and receiver-aware overloads from Symbol-keyed `every`,
+  `filter`, `find`, `findIndex`, `map`, and static `partition`. Invoke their
+  predicates and projectors directly.
+- **Rationale:** A closure or `Function.prototype.bind` expresses an intentional
+  receiver at the call site. Retaining `thisArg` forces RxJS to dispatch every
+  value through `.call`, adding API and hot-path implementation cost for a
+  redundant convenience inherited from RxJS 7.
+- **Consequence:** Migration must rewrite a second callback-receiver argument
+  to a closure or bound function. The callback value/index/source arguments,
+  type-guard and Boolean-constructor overloads, cancellation, result
+  construction, and platform string-named methods are unchanged. Historical
+  RxJS 7 evidence retains its source identity, while active migrated specs use
+  closures or bound functions instead of asserting the removed overload.

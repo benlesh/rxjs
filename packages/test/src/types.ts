@@ -86,6 +86,7 @@ export interface TestIdleOptions {
 export type TestNotification<T> = MarbleNotification<T>;
 
 /** An Observable notification and its absolute virtual timestamp. */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- Keep this public interface augmentable for downstream test adapters.
 export interface TestMessage<T = unknown> extends MarbleMessage<T> {}
 
 /**

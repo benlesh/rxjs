@@ -13741,14 +13741,14 @@
         "title": "should partition an observable into two using a predicate and thisArg"
       },
       "behavioralClaim": "should partition an observable into two using a predicate and thisArg",
-      "classification": "portable",
+      "classification": "intentional-divergence",
       "disposition": "active",
       "modes": [
         "cold",
         "polyfill",
         "native"
       ],
-      "reason": "Mechanically migrated and verified against the ColdObservable mode.",
+      "reason": "Intentional RxJS Next divergence: the callback receiver argument is removed; the active migrated spec binds the predicate explicitly.",
       "duplicateOf": null,
       "imports": [
         {
@@ -13763,7 +13763,7 @@
         "expectSubscriptions"
       ],
       "reviewFlags": [],
-      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, partition } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    await rxTest(async ({ hot, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, expectObservable, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('   --a-b---a------d--a---c--|');\n        const e1subs = '   ^------------------------!';\n        // prettier-ignore\n        const expected = [\n            '                --a-----a---------a------|',\n            '                ----b----------d------c--|',\n        ];\n        function predicate(x) {\n            return x === this.value;\n        }\n        ((result_1, expected_1) => {\n            for (let index_1 = 0; index_1 < result_1.length; index_1++) {\n                expectObservable(result_1[index_1]).toBe(expected_1[index_1]);\n            }\n        })(partition(e1, predicate, { value: 'a' }), expected);\n        expectSubscriptions(e1.subscriptions).toBe([e1subs, e1subs]);\n    });\n}\n",
+      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, partition } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    await rxTest(async ({ hot, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, expectObservable, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('   --a-b---a------d--a---c--|');\n        const e1subs = '   ^------------------------!';\n        // prettier-ignore\n        const expected = [\n            '                --a-----a---------a------|',\n            '                ----b----------d------c--|',\n        ];\n        function predicate(x) {\n            return x === this.value;\n        }\n        ((result_1, expected_1) => {\n            for (let index_1 = 0; index_1 < result_1.length; index_1++) {\n                expectObservable(result_1[index_1]).toBe(expected_1[index_1]);\n            }\n        })(partition(e1, predicate.bind({ value: 'a' })), expected);\n        expectSubscriptions(e1.subscriptions).toBe([e1subs, e1subs]);\n    });\n}\n",
       "originalSource": "it('should partition an observable into two using a predicate and thisArg', () => {\n    rxTestScheduler.run(({ hot, expectSubscriptions }) => {\n      const e1 = hot('   --a-b---a------d--a---c--|');\n      const e1subs = '   ^------------------------!';\n      // prettier-ignore\n      const expected = [\n        '                --a-----a---------a------|',\n        '                ----b----------d------c--|',\n      ];\n\n      function predicate(this: any, x: string) {\n        return x === this.value;\n      }\n\n      expectObservableArray(partition(e1, predicate, { value: 'a' }), expected);\n      expectSubscriptions(e1.subscriptions).toBe([e1subs, e1subs]);\n    });\n  })"
     },
     {
@@ -43938,14 +43938,14 @@
         "title": "should be able to accept and use a thisArg"
       },
       "behavioralClaim": "should be able to accept and use a thisArg",
-      "classification": "portable",
+      "classification": "intentional-divergence",
       "disposition": "active",
       "modes": [
         "cold",
         "polyfill",
         "native"
       ],
-      "reason": "Mechanically migrated and verified against the ColdObservable mode.",
+      "reason": "Intentional RxJS Next divergence: the callback receiver argument is removed; the active migrated spec uses closed-over predicates.",
       "duplicateOf": null,
       "imports": [
         {
@@ -43961,7 +43961,7 @@
         "expectSubscriptions"
       ],
       "reviewFlags": [],
-      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, filter } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    function oddFilter(x) {\n        return +x % 2 === 1;\n    }\n    function isPrime(i) {\n        if (+i <= 1) {\n            return false;\n        }\n        const max = Math.floor(Math.sqrt(+i));\n        for (let j = 2; j <= max; ++j) {\n            if (+i % j === 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('-1--2--^-3-4-5-6--7-8--9--|');\n        const e1subs = '       ^------------------!';\n        const expected = '     --------6----------|';\n        class Filterer {\n            filter1 = (x) => +x % 2 === 0;\n            filter2 = (x) => +x % 3 === 0;\n        }\n        const filterer = new Filterer();\n        const result = applyOperators(e1, [filter(function (x) {\n                return this.filter1(x);\n            }, filterer),\n            filter(function (x) {\n                return this.filter2(x);\n            }, filterer),\n            filter(function (x) {\n                return this.filter1(x);\n            }, filterer)]);\n        expectObservable(result).toBe(expected);\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
+      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, filter } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    function oddFilter(x) {\n        return +x % 2 === 1;\n    }\n    function isPrime(i) {\n        if (+i <= 1) {\n            return false;\n        }\n        const max = Math.floor(Math.sqrt(+i));\n        for (let j = 2; j <= max; ++j) {\n            if (+i % j === 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('-1--2--^-3-4-5-6--7-8--9--|');\n        const e1subs = '       ^------------------!';\n        const expected = '     --------6----------|';\n        class Filterer {\n            filter1 = (x) => +x % 2 === 0;\n            filter2 = (x) => +x % 3 === 0;\n        }\n        const filterer = new Filterer();\n        const result = applyOperators(e1, [filter(function (x) {\n                return this.filter1(x);\n            }.bind(filterer)),\n            filter(function (x) {\n                return this.filter2(x);\n            }.bind(filterer)),\n            filter(function (x) {\n                return this.filter1(x);\n            }.bind(filterer))]);\n        expectObservable(result).toBe(expected);\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
       "originalSource": "it('should be able to accept and use a thisArg', () => {\n    testScheduler.run(({ hot, expectObservable, expectSubscriptions }) => {\n      const e1 = hot('-1--2--^-3-4-5-6--7-8--9--|');\n      const e1subs = '       ^------------------!';\n      const expected = '     --------6----------|';\n\n      class Filterer {\n        filter1 = (x: string) => +x % 2 === 0;\n        filter2 = (x: string) => +x % 3 === 0;\n      }\n\n      const filterer = new Filterer();\n\n      const result = e1.pipe(\n        filter(function (this: any, x) {\n          return this.filter1(x);\n        }, filterer),\n        filter(function (this: any, x) {\n          return this.filter2(x);\n        }, filterer),\n        filter(function (this: any, x) {\n          return this.filter1(x);\n        }, filterer)\n      );\n\n      expectObservable(result).toBe(expected);\n      expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n  })"
     },
     {
@@ -44890,14 +44890,14 @@
         "title": "should work with a custom thisArg"
       },
       "behavioralClaim": "should work with a custom thisArg",
-      "classification": "portable",
+      "classification": "intentional-divergence",
       "disposition": "active",
       "modes": [
         "cold",
         "polyfill",
         "native"
       ],
-      "reason": "Mechanically migrated and verified against the ColdObservable mode.",
+      "reason": "Intentional RxJS Next divergence: the callback receiver argument is removed; the active migrated spec binds the predicate explicitly.",
       "duplicateOf": null,
       "imports": [
         {
@@ -44913,7 +44913,7 @@
         "expectSubscriptions"
       ],
       "reviewFlags": [],
-      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, find } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    function truePredicate(x) {\n        return true;\n    }\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('  --a--b---c-|');\n        const e1subs = '  ^----!      ';\n        const expected = '-----(b|)   ';\n        const finder = {\n            target: 'b',\n        };\n        const predicate = function (value) {\n            return value === this.target;\n        };\n        expectObservable(applyOperators(e1, [find(predicate, finder)])).toBe(expected);\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
+      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, find } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    function truePredicate(x) {\n        return true;\n    }\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('  --a--b---c-|');\n        const e1subs = '  ^----!      ';\n        const expected = '-----(b|)   ';\n        const finder = {\n            target: 'b',\n        };\n        const predicate = function (value) {\n            return value === this.target;\n        };\n        expectObservable(applyOperators(e1, [find(predicate.bind(finder))])).toBe(expected);\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
       "originalSource": "it('should work with a custom thisArg', () => {\n    testScheduler.run(({ hot, expectObservable, expectSubscriptions }) => {\n      const e1 = hot('  --a--b---c-|');\n      const e1subs = '  ^----!      ';\n      const expected = '-----(b|)   ';\n\n      const finder = {\n        target: 'b',\n      };\n      const predicate = function (this: typeof finder, value: string) {\n        return value === this.target;\n      };\n\n      expectObservable(e1.pipe(find(predicate, finder))).toBe(expected);\n      expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n  })"
     },
     {
@@ -45377,14 +45377,14 @@
         "title": "should work with a custom thisArg"
       },
       "behavioralClaim": "should work with a custom thisArg",
-      "classification": "portable",
+      "classification": "intentional-divergence",
       "disposition": "active",
       "modes": [
         "cold",
         "polyfill",
         "native"
       ],
-      "reason": "Mechanically migrated and verified against the ColdObservable mode.",
+      "reason": "Intentional RxJS Next divergence: the callback receiver argument is removed; the active migrated spec binds the predicate explicitly.",
       "duplicateOf": null,
       "imports": [
         {
@@ -45400,7 +45400,7 @@
         "expectSubscriptions"
       ],
       "reviewFlags": [],
-      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, findIndex } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    function truePredicate(x) {\n        return true;\n    }\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const sourceValues = { b: 7 };\n        const e1 = hot('  --a--b---c-|', sourceValues);\n        const e1subs = '  ^----!      ';\n        const expected = '-----(x|)   ';\n        const predicate = function (value) {\n            return value === this.b;\n        };\n        const result = applyOperators(e1, [findIndex(predicate, sourceValues)]);\n        expectObservable(result).toBe(expected, { x: 1 });\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
+      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, findIndex } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    function truePredicate(x) {\n        return true;\n    }\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const sourceValues = { b: 7 };\n        const e1 = hot('  --a--b---c-|', sourceValues);\n        const e1subs = '  ^----!      ';\n        const expected = '-----(x|)   ';\n        const predicate = function (value) {\n            return value === this.b;\n        };\n        const result = applyOperators(e1, [findIndex(predicate.bind(sourceValues))]);\n        expectObservable(result).toBe(expected, { x: 1 });\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
       "originalSource": "it('should work with a custom thisArg', () => {\n    testScheduler.run(({ hot, expectObservable, expectSubscriptions }) => {\n      const sourceValues = { b: 7 };\n      const e1 = hot('  --a--b---c-|', sourceValues);\n      const e1subs = '  ^----!      ';\n      const expected = '-----(x|)   ';\n\n      const predicate = function (this: typeof sourceValues, value: number) {\n        return value === this.b;\n      };\n      const result = e1.pipe(findIndex(predicate, sourceValues));\n\n      expectObservable(result).toBe(expected, { x: 1 });\n      expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n  })"
     },
     {
@@ -49615,14 +49615,14 @@
         "title": "should map using a custom thisArg"
       },
       "behavioralClaim": "should map using a custom thisArg",
-      "classification": "portable",
+      "classification": "intentional-divergence",
       "disposition": "active",
       "modes": [
         "cold",
         "polyfill",
         "native"
       ],
-      "reason": "Mechanically migrated and verified against the ColdObservable mode.",
+      "reason": "Intentional RxJS Next divergence: the callback receiver argument is removed; the active migrated spec binds the projector explicitly.",
       "duplicateOf": null,
       "imports": [
         {
@@ -49644,7 +49644,7 @@
         "expectSubscriptions"
       ],
       "reviewFlags": [],
-      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, expect, map } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    const addDrama = (x) => x + '!';\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('-5-^-4--3---2----1--|');\n        const e1subs = '   ^----------------!';\n        const expected = ' --a--b---c----d--|';\n        const values = { a: 46, b: 55, c: 64, d: 73 };\n        const foo = {\n            value: 42,\n        };\n        const result = applyOperators(e1, [map(function (x, index) {\n                expect(this).to.equal(foo);\n                return parseInt(x) + foo.value + index * 10;\n            }, foo)]);\n        expectObservable(result).toBe(expected, values);\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
+      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, expect, map } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    const addDrama = (x) => x + '!';\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('-5-^-4--3---2----1--|');\n        const e1subs = '   ^----------------!';\n        const expected = ' --a--b---c----d--|';\n        const values = { a: 46, b: 55, c: 64, d: 73 };\n        const foo = {\n            value: 42,\n        };\n        const result = applyOperators(e1, [map(function (x, index) {\n                expect(this).to.equal(foo);\n                return parseInt(x) + foo.value + index * 10;\n            }.bind(foo))]);\n        expectObservable(result).toBe(expected, values);\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
       "originalSource": "it('should map using a custom thisArg', () => {\n    testScheduler.run(({ hot, expectObservable, expectSubscriptions }) => {\n      const e1 = hot('-5-^-4--3---2----1--|');\n      const e1subs = '   ^----------------!';\n      const expected = ' --a--b---c----d--|';\n      const values = { a: 46, b: 55, c: 64, d: 73 };\n\n      const foo = {\n        value: 42,\n      };\n      const result = e1.pipe(\n        map(function (this: typeof foo, x: string, index: number) {\n          expect(this).to.equal(foo);\n          return parseInt(x) + foo.value + index * 10;\n        }, foo)\n      );\n\n      expectObservable(result).toBe(expected, values);\n      expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n  })"
     },
     {
@@ -49711,14 +49711,14 @@
         "title": "should do multiple maps using a custom thisArg"
       },
       "behavioralClaim": "should do multiple maps using a custom thisArg",
-      "classification": "portable",
+      "classification": "intentional-divergence",
       "disposition": "active",
       "modes": [
         "cold",
         "polyfill",
         "native"
       ],
-      "reason": "Mechanically migrated and verified against the ColdObservable mode.",
+      "reason": "Intentional RxJS Next divergence: the callback receiver argument is removed; the active migrated spec uses closed-over projectors.",
       "duplicateOf": null,
       "imports": [
         {
@@ -49734,7 +49734,7 @@
         "expectSubscriptions"
       ],
       "reviewFlags": [],
-      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, map } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    const addDrama = (x) => x + '!';\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('  --1--2--3--4--|');\n        const e1subs = '  ^-------------!';\n        const expected = '--a--b--c--d--|';\n        const values = { a: 11, b: 14, c: 17, d: 20 };\n        class Filterer {\n            selector1 = (x) => parseInt(x) + 2;\n            selector2 = (x) => parseInt(x) * 3;\n        }\n        const filterer = new Filterer();\n        const result = applyOperators(e1, [map(function (x) {\n                return this.selector1(x);\n            }, filterer),\n            map(function (x) {\n                return this.selector2(x);\n            }, filterer),\n            map(function (x) {\n                return this.selector1(x);\n            }, filterer)]);\n        expectObservable(result).toBe(expected, values);\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
+      "migratedProgram": "async function migrated(runtime) {\nconst { rxTest, applyOperators, map } = runtime;\n    const __subscriptionFrame = (marbles, marker, parseTime) => {\n        const markerIndex = marbles.indexOf(marker);\n        if (markerIndex < 0)\n            return Infinity;\n        const prefix = marbles.slice(0, markerIndex).replace(/[!^]/g, '-');\n        return parseTime(prefix + '|');\n    };\n    const addDrama = (x) => x + '!';\n    await rxTest(async ({ hot, expectObservable, expectSubscriptions, cold: __rxCold, hot: __rxHot, time: __rxTime, flush: __rxFlush, now: __rxNow, schedule: __rxSchedule }) => {\n        const e1 = hot('  --1--2--3--4--|');\n        const e1subs = '  ^-------------!';\n        const expected = '--a--b--c--d--|';\n        const values = { a: 11, b: 14, c: 17, d: 20 };\n        class Filterer {\n            selector1 = (x) => parseInt(x) + 2;\n            selector2 = (x) => parseInt(x) * 3;\n        }\n        const filterer = new Filterer();\n        const result = applyOperators(e1, [map(function (x) {\n                return this.selector1(x);\n            }.bind(filterer)),\n            map(function (x) {\n                return this.selector2(x);\n            }.bind(filterer)),\n            map(function (x) {\n                return this.selector1(x);\n            }.bind(filterer))]);\n        expectObservable(result).toBe(expected, values);\n        expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n}\n",
       "originalSource": "it('should do multiple maps using a custom thisArg', () => {\n    testScheduler.run(({ hot, expectObservable, expectSubscriptions }) => {\n      const e1 = hot('  --1--2--3--4--|');\n      const e1subs = '  ^-------------!';\n      const expected = '--a--b--c--d--|';\n      const values = { a: 11, b: 14, c: 17, d: 20 };\n\n      class Filterer {\n        selector1 = (x: string) => parseInt(x) + 2;\n        selector2 = (x: string) => parseInt(x) * 3;\n      }\n      const filterer = new Filterer();\n\n      const result = e1.pipe(\n        map(function (this: any, x) {\n          return this.selector1(x);\n        }, filterer),\n        map(function (this: any, x) {\n          return this.selector2(x);\n        }, filterer),\n        map(function (this: any, x) {\n          return this.selector1(x);\n        }, filterer)\n      );\n\n      expectObservable(result).toBe(expected, values);\n      expectSubscriptions(e1.subscriptions).toBe(e1subs);\n    });\n  })"
     },
     {

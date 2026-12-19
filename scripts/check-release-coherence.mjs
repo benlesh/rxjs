@@ -51,20 +51,14 @@ export function auditReleaseCoherence(input) {
     auditEsmDistribution(name, manifest, errors);
   }
 
-  if (input.nxReleaseProjects.length !== 1 || input.nxReleaseProjects[0] !== 'packages/*') {
-    errors.push(`Nx release projects must be exactly ["packages/*"]; got ${JSON.stringify(input.nxReleaseProjects)}.`);
+  if (input.nxReleaseConfigured) {
+    errors.push('Nx release configuration must remain removed; RxJS uses the repository-owned secure release policy.');
   }
   if (!input.preparePackagesCommand.includes('--exclude rxjs.dev')) {
     errors.push('Package preparation must explicitly exclude rxjs.dev.');
   }
-  if (!input.publishSource.includes("'refs/heads/7.x': 'latest'")) {
-    errors.push('The 7.x branch must retain the npm latest channel before RxJS 9 stable.');
-  }
-  if (!input.publishSource.includes("'refs/heads/master': 'next'")) {
-    errors.push('The master branch must publish prerelease work to the npm next channel.');
-  }
-  if (!/if \(isPrerelease\(tag\)\)[\s\S]*?npmDistTag = 'next'/.test(input.publishSource)) {
-    errors.push('Tagged prereleases must publish to the npm next channel.');
+  if (input.betaCommand !== 'node scripts/release/beta.mjs') {
+    errors.push('The beta release command must remain node scripts/release/beta.mjs.');
   }
 
   auditReleaseMatrix(input, errors);
@@ -123,15 +117,24 @@ function auditReleaseMatrix(input, errors) {
   for (const [label, source] of [
     ['package CI', input.ciWorkflowSource],
     ['release-readiness CI', input.readinessWorkflowSource],
-    ['publishing CI', input.publishWorkflowSource],
+    ['interactive beta release', input.betaSource],
   ]) {
     if (source.includes('rxjs.dev')) errors.push(`${label} must not build, test, publish, or otherwise reference rxjs.dev.`);
   }
-  if (!/node-version:\s*24/.test(input.publishWorkflowSource)) {
-    errors.push('Publishing must use the supported Node 24 lane.');
-  }
-  if (!/Verify release identity and distribution[\s\S]*?Prepare packages for publishing/.test(input.publishWorkflowSource)) {
-    errors.push('Publishing must verify release coherence before preparing artifacts.');
+  for (const requirement of [
+    "{ name: '@rxjs/observable-polyfill', directory: 'packages/observable-polyfill' }",
+    "{ name: '@rxjs/test', directory: 'packages/test' }",
+    "{ name: '@rxjs/migrate', directory: 'packages/migrate' }",
+    "{ name: 'rxjs', directory: 'packages/rxjs' }",
+    "    '--tag',\n    'next',\n    '--access',\n    'public',",
+    "assert.equal(branch, 'master'",
+    'The release checkout must be clean.',
+    'Unset NPM_TOKEN and NODE_AUTH_TOKEN',
+    'npm publish dry runs',
+    'registry integrity did not match the local tarball',
+    'rxjs@latest unexpectedly resolves',
+  ]) {
+    if (!input.betaSource.includes(requirement)) errors.push(`Interactive beta publishing must retain ${requirement}.`);
   }
 
   requireMasterPush(input.ciWorkflowSource, 'Package CI', errors);
@@ -206,24 +209,22 @@ export async function readReleaseCoherenceInput(root = repositoryRoot) {
     rootManifest,
     nxConfig,
     skillProvenance,
-    publishSource,
+    betaSource,
     ciWorkflowSource,
     tsWorkflowSource,
     wptWorkflowSource,
     readinessWorkflowSource,
-    publishWorkflowSource,
     safariDriverSource,
     wptRunnerSource,
   ] = await Promise.all([
     readFile(resolve(root, 'package.json'), 'utf8').then(JSON.parse),
     readFile(resolve(root, 'nx.json'), 'utf8').then(JSON.parse),
     readFile(resolve(root, '.agents/skills/rxjs-next-migration/.rxjs-migrate-skill.json'), 'utf8').then(JSON.parse),
-    readFile(resolve(root, 'scripts/publish.js'), 'utf8'),
+    readFile(resolve(root, 'scripts/release/beta.mjs'), 'utf8'),
     readFile(resolve(root, '.github/workflows/ci_main.yml'), 'utf8'),
     readFile(resolve(root, '.github/workflows/ci_ts_latest.yml'), 'utf8'),
     readFile(resolve(root, '.github/workflows/observable-wpt.yml'), 'utf8'),
     readFile(resolve(root, '.github/workflows/release-readiness.yml'), 'utf8'),
-    readFile(resolve(root, '.github/workflows/publish.yml'), 'utf8'),
     readFile(resolve(root, 'packages/rxjs/test/release/safari-driver.mjs'), 'utf8'),
     readFile(resolve(root, 'packages/observable-polyfill/test/wpt/lib/runner.mjs'), 'utf8'),
   ]);
@@ -248,14 +249,14 @@ export async function readReleaseCoherenceInput(root = repositoryRoot) {
     runtimeVersions: runtimeSources.flat(),
     skillProvenance,
     rootNodeEngine: rootManifest.engines?.node,
-    nxReleaseProjects: nxConfig.release?.projects ?? [],
+    nxReleaseConfigured: nxConfig.release !== undefined,
     preparePackagesCommand: rootManifest.scripts?.['prepare-packages'] ?? '',
-    publishSource,
+    betaCommand: rootManifest.scripts?.['release:beta'] ?? '',
+    betaSource,
     ciWorkflowSource,
     tsWorkflowSource,
     wptWorkflowSource,
     readinessWorkflowSource,
-    publishWorkflowSource,
     safariDriverSource,
     wptRunnerSource,
   };

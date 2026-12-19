@@ -62,6 +62,30 @@ flowchart LR
     Tooling -.-> Legacy
 ```
 
+## Single-maintainer release boundary
+
+RxJS 9 explicitly assumes one human author, reviewer, merger, release operator,
+and security responder. Pull requests expose changes and run required checks;
+they are not evidence of independent approval.
+
+Beta publication is a local, interactive operation from a clean `master`
+checkout that exactly matches its remote. `pnpm release:beta <version>` validates
+the synchronized four-package version, runs repository and package gates, packs
+the packages, prints their SHA-512 integrities, and runs npm publication dry
+runs. Ben must then type the exact version before npm's own OTP/WebAuthn flow
+publishes each tarball under `next`. The supporting packages publish first and
+`rxjs` publishes last. Registry integrity and dist-tags are verified before the
+command reports success.
+
+CI has no npm publishing credential and no workflow can publish. The design
+deliberately trusts Ben's local machine and npm account at the publication
+boundary instead of adding a GitHub App, trusted publisher, private staging,
+release environment, or automated release-PR system. This keeps the process
+understandable and makes the residual risk explicit: a compromised maintainer
+machine or npm authentication can still compromise a release. Required CI,
+interactive WebAuthn, exact package ordering, dry runs, and registry-integrity
+verification reduce mistakes without pretending to remove that trust.
+
 Useful producer-per-subscription values and Subjects remain intentional APIs
 inside `rxjs`; they do not form a separate compatibility layer or package.
 Migration tooling is not a runtime dependency.

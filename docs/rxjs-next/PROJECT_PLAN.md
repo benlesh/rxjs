@@ -78,9 +78,13 @@ source subscriptions through the D-049 helper and recorded the resulting
 bundle-size reduction. P6.7 then removed the remaining derived-construction
 wrappers in favor of direct D-037 `[create]` calls and recorded a further
 bundle-size reduction. P6.8 completed durable pull-request and `master` CI
-ownership for every accepted RxJS 9 test and release check. The user has now
-prioritized P6.9: publish truthful README status signals and add the repository
-security automation needed to support an attested OpenSSF Scorecard badge.
+ownership for every accepted RxJS 9 test and release check. P6.9 implemented
+truthful status signals and security automation and validated their first live
+GitHub results. The user then explicitly prioritized P6.11, which removed
+inherited callback `thisArg` parameters and their hot-path dispatch cost. P6.10
+remains the sole `NEXT` item: one understandable, interactive single-maintainer
+beta publication command with npm two-factor authentication and no CI
+publishing credential.
 
 RxJS 9 and `9.0.0-beta.0` are selected under D-007. D-053 defines runtime,
 browser, bundler, channel, and RxJS 7 maintenance policy. Dates and staffing
@@ -1555,23 +1559,26 @@ names.
 
 ### Phase 6 — Release readiness
 
-| Status | ID   | Outcome                                                                               |
-| ------ | ---- | ------------------------------------------------------------------------------------- |
-| `DONE` | P6.1 | Finalize version naming, supported environments, support policy, and release channels |
-| `DONE` | P6.2 | Complete package, type, bundle, performance, and conformance gates                    |
-| `DONE` | P6.3 | Publish package-local API, migration, and contributor documentation                   |
-| `DONE` | P6.4 | Run pre-release adoption, resolve blockers, and approve the major release             |
-| `DONE` | P6.5 | Complete the terminal plan, verification, and documentation-site exclusion audit      |
-| `DONE` | P6.6 | Centralize eligible source subscriptions and record bundle-size evidence              |
-| `DONE` | P6.7 | Use direct `[create]` construction and record bundle-size evidence                    |
-| `DONE` | P6.8 | Complete RxJS 9 CI coverage and validate the resulting pull-request workflow matrix   |
-| `NEXT` | P6.9 | Add truthful README badges, Scorecard analysis, and dependency review                 |
+| Status | ID    | Outcome                                                                               |
+| ------ | ----- | ------------------------------------------------------------------------------------- |
+| `DONE` | P6.1  | Finalize version naming, supported environments, support policy, and release channels |
+| `DONE` | P6.2  | Complete package, type, bundle, performance, and conformance gates                    |
+| `DONE` | P6.3  | Publish package-local API, migration, and contributor documentation                   |
+| `DONE` | P6.4  | Run pre-release adoption, resolve blockers, and approve the major release             |
+| `DONE` | P6.5  | Complete the terminal plan, verification, and documentation-site exclusion audit      |
+| `DONE` | P6.6  | Centralize eligible source subscriptions and record bundle-size evidence              |
+| `DONE` | P6.7  | Use direct `[create]` construction and record bundle-size evidence                    |
+| `DONE` | P6.8  | Complete RxJS 9 CI coverage and validate the resulting pull-request workflow matrix   |
+| `DONE` | P6.9  | Validate the first live dependency-review and Scorecard runs on GitHub                |
+| `NEXT` | P6.10 | Publish and verify the first beta with the interactive release command                |
+| `DONE` | P6.11 | Remove inherited callback `thisArg` parameters and direct-call callback hot paths     |
 
 #### P6.9 completion bar
 
 - The root README exposes authoritative `master` CI, release-readiness, WPT,
-  npm channel, download, license, and OpenSSF Scorecard signals plus factual
-  native-Observable and Symbol-extension badges.
+  npm channel, download, and license signals plus factual native-Observable and
+  Symbol-extension badges. The package security-assurance document presents
+  OpenSSF Scorecard in context rather than as a headline release claim.
 - Prepublication wording does not claim that `9.0.0-beta.0` is already on npm
   or direct readers to install the older prerelease currently under `next`.
 - A SHA-pinned Scorecard workflow publishes attested results and SARIF from
@@ -1579,14 +1586,15 @@ names.
   review blocks new moderate-or-higher runtime and development vulnerabilities.
 - Active-workflow formatting, release coherence, documentation links, badge
   targets, and the no-runtime/no-`rxjs.dev` scope boundary are verified. The
-  first default-branch Scorecard publication and required-check repository rule
-  remain explicit post-merge administrative follow-ups.
+  first default-branch Scorecard publication, code-scanning result, and
+  dependency-review required-check rule are verified live.
 
 #### P6.9 implementation evidence
 
-- Added ten source-linked README badges: three `master` workflow signals,
+- Initially added ten source-linked README badges: three `master` workflow signals,
   OpenSSF Scorecard, npm `latest` and `next`, monthly downloads, license, and
-  two architecture-backed native/Symbol claims. All ten image endpoints
+  two architecture-backed native/Symbol claims. P6.10 later moved Scorecard to
+  the security-assurance document because it is secondary to release evidence. The image endpoints
   returned HTTP 200; workflow and Scorecard destinations resolved, while npm's
   canonical web pages returned their expected automated-client 403 response.
 - Corrected the unpublished-beta wording, removed the unsafe `rxjs@next`
@@ -1596,10 +1604,86 @@ names.
   Local YAML parsing, active-workflow formatting, documentation links, all 24
   release-check tests, release coherence, and diff checks pass; `apps/rxjs.dev`
   and runtime/package source are unchanged.
-- P6.9 remains `NEXT` until dependency review runs on the implementation PR.
-  After merge, the first `master` Scorecard publication, code-scanning result,
-  live badge population, and required dependency-review repository rule remain
-  administrative verification steps.
+- Dependency review passed on merged PR #7613. After merge, `master` run
+  30919216705 published the first successful Scorecard result, CodeQL passed,
+  and the repository's protected-branch status list included `Dependency
+review`. This completes P6.9; the later P6.10 ruleset migration must preserve
+  that required check rather than moving it into the master-only wait list.
+
+#### P6.10 completion bar
+
+- The public runbook and security-assurance document state that Ben is the sole
+  author, reviewer, merger, release operator, and security responder. No team,
+  approving review, CODEOWNER, environment reviewer, or succession role is
+  required or implied.
+- `pnpm release:beta <9.0.0-beta.N>` is the sole publication entry. It refuses
+  live operation outside a clean, remote-synchronized `master`, in CI, without
+  an interactive terminal, or with `NPM_TOKEN`/`NODE_AUTH_TOKEN` present.
+- The command requires synchronized package metadata, runs release and package
+  gates, packs all four packages, prints SHA-512 integrities, runs npm publish
+  dry runs, and requires the exact version as confirmation before publication.
+- npm interactive OTP/WebAuthn authorizes each public package. The three scoped
+  packages publish before `rxjs`; every registry integrity and `next` tag must
+  match, and `rxjs@latest` must remain on RxJS 7.
+- A partial retry skips an immutable package version only when the registry
+  integrity equals the newly packed tarball. Any byte change requires a fresh
+  beta version.
+- Root vulnerability paths are classified; only time-bounded `apps/rxjs.dev`
+  exceptions remain. Package publishing access disallows automation tokens
+  after the three new package records are initialized.
+- P6.10 remains active through the interactive publication, registry integrity
+  verification, npm channel verification, and immutable GitHub Release.
+
+#### P6.10 implementation evidence
+
+- D-057 records the abandoned staged design and its unsupported new-package
+  bootstrap assumption; D-058 accepts the simpler local boundary. The release
+  App was deleted before any npm stage or publication.
+- Removed the release App, automated release PR, two-build candidate,
+  qualification, OIDC staging, typed authorization, doctor, staged-comment,
+  and automated-finalizer workflows and scripts.
+- Added the tested interactive beta command, exact publish order, clean-master
+  and no-token guards, dry runs, resumable integrity checks, channel checks, and
+  an operator-focused runbook. Existing CI, CodeQL, dependency review, OSV,
+  package gates, and release-readiness coverage remain.
+- Local verification is recorded in the P6.10 session entry. Live npm
+  OTP/WebAuthn publication, package-access hardening, registry verification,
+  and the immutable GitHub Release remain required before `DONE`.
+
+#### P6.11 completion bar
+
+- Every RxJS Next callback API is audited for a separate `thisArg`; the exact
+  affected API inventory is recorded.
+- Receiver-aware overloads, implementation parameters, and `.call` dispatch
+  are removed from all affected APIs without changing platform-polyfill
+  receiver binding required by Web IDL and iterator protocols.
+- Focused and migrated tests no longer assert library-provided callback
+  receivers; source-pinned RxJS 7 identifiers remain historical evidence, and
+  active replacements demonstrate closures or `Function.prototype.bind`.
+- Focused source, migrated cold/polyfill, public type, package, kernel,
+  migration-document freshness, lint, and diff gates pass.
+
+#### P6.11 completion evidence
+
+- Audited RxJS production source and found exactly six APIs with a separate
+  callback receiver argument: Symbol-keyed `every`, `filter`, `find`,
+  `findIndex`, and `map`, plus static Symbol-keyed `partition`. Removed every
+  receiver-aware overload, implementation parameter, and callback `.call`.
+- Replaced active receiver assertions with ordinary value/index/source tests,
+  closures, or explicitly bound callbacks. Added public declaration checks
+  that reject the removed second or third arguments. Classified all six
+  source-pinned RxJS 7 cases as intentional divergences and made their
+  executable migrated programs bind callbacks instead of exercising the
+  removed overload.
+- Passed all 750 RxJS source tests, the 76 affected cold and 76 affected
+  polyfill migrated tests, lint with zero errors, public types, package build,
+  migration-document freshness, 97-Symbol installation, and all package import
+  fixtures. Exact complete audits retained the reviewed 2,299/39 cold and
+  2,316/22 polyfill outcomes.
+- Passed the eight-case packaged fallback/native Chrome 150 kernel contract.
+  The release performance gate measured approximately 63.0 million map values
+  and 140,627 cancellations per second. Marked P6.11 `DONE`; the completed
+  execution queue has no `NEXT` marker.
 
 #### P6.1 completion bar
 
@@ -3494,3 +3578,160 @@ conformance implementation depends on a runnable harness.
   checks, documentation links, release coherence, badge image/target probes,
   and diff hygiene. P6.9 remains `NEXT` for PR and post-merge live validation;
   no runtime, package API, publication artifact, or `apps/rxjs.dev` file changed.
+
+### 2026-08-02 — P6.10 secure staged release implementation
+
+- Accepted D-057 and added the irreversible-publication runbook, deterministic
+  scenarios, exact-tarball boundary, npm-link validation, recovery, and bootstrap.
+- Replaced private Nx release APIs and `NPM_TOKEN` publishing with a GitHub-App
+  release PR, protected-commit qualification, artifact attestations,
+  exact-tarball environment gates, stage-only npm OIDC, TFA approval order, and
+  registry-integrity-driven GitHub Release finalization.
+- Added release policy/candidate/staging tests, the read-only doctor, CodeQL,
+  full action pin enforcement, and action Dependabot. No
+  npm, tag, release, or external-account mutation was performed locally.
+- Corrected the first PR CI findings by making source-commit binding explicit
+  only at the privileged release boundary and replacing incomplete HTML-comment
+  sanitization with non-rendering placeholder detection covered by edge tests.
+- P6.9 is blocked only on its first GitHub-side security runs. P6.10 is the
+  sole `NEXT` item until administrator setup and the disposable-package
+  rehearsal prove the external npm/GitHub controls.
+
+### 2026-08-02 — P6.10 single-maintainer hardening
+
+- Replaced every team/reviewer assumption with the accepted single-maintainer
+  invariant. Ordinary successful merges still automatically create or refresh
+  the release PR; self-merging it starts read-only qualification.
+- Split qualification from staging. Two fresh exact-toolchain builds must match
+  byte-for-byte, all blocking gates use the canonical tarballs, and the run
+  stops after publishing its ID, version, and manifest SHA-512. Only `benlesh`
+  can later type those values. A no-OIDC authorization job validates them before
+  the protected staging job can start and revalidate for stage-only npm OIDC;
+  tested rejection covers actor, run, branch, commit, version, digest, expiry,
+  bytes, and replay.
+- Added checked npm 11.18.0 integrity, CycloneDX, exception-free release OSV,
+  stable attestation assets, registry/signature/attestation finalization, and
+  consumer verification documentation. Moved Scorecard into that contextual
+  assurance document and accepted Code-Review `0`.
+- Upgraded or overrode every dependency path reachable from release, build, or
+  test tooling. The remaining 260 npm advisory paths are isolated to excluded
+  `apps/rxjs.dev`, represented by 177 reviewed OSV IDs expiring 2026-10-31, and
+  guarded by a path-aware checker. Added bounded PR and scheduled extended
+  fast-check properties for release controls and Observable lifecycle.
+- Local rehearsal produced two byte-identical four-package candidates, hydrated
+  the retained tarballs, and passed 1,044 package/source tests, all four type and
+  import suites, migration packing/contracts, the 45-test release/security
+  suite, workflow formatting, package preparation, and a frozen install. The
+  broader strict cold compatibility command reproduced the reviewed 2,299-pass,
+  39-failure baseline rather than introducing a new failure.
+- P6.10 remains the sole `NEXT` item because WebAuthn, GitHub/npm rules and
+  trusted-publisher configuration, live workflow evidence, and the sole-account
+  disposable-package rehearsal are external and have not yet been verified.
+
+### 2026-08-03 — P6.10 dependency-advisory response
+
+- Responded to GHSA-rgw5-rvv9-x895 by overriding every affected
+  `brace-expansion` major in the workspace to its patched release: 1.1.18,
+  2.1.4, and 5.0.9. The frozen lockfile contains no affected version.
+- Re-ran OSV Scanner 2.3.8 and the npm path classifier. Four newly reported
+  advisory IDs were confined to excluded `apps/rxjs.dev`; three obsolete IDs
+  were removed. The baseline generator now canonicalizes linked GHSA aliases
+  so regeneration cannot restore duplicate, unused exceptions. The configured
+  root scan has no unreviewed findings or unused exceptions, while P6.10
+  remains the sole `NEXT` item.
+
+### 2026-08-02 — P6.10 Copilot review follow-up
+
+- Classified indented multi-line `BREAKING CHANGE` and `BREAKING CHANGES`
+  footers as breaking while retaining the non-rendering pull-request-template
+  placeholder behavior.
+- Ensured that an unchanged template placeholder cannot mask a later populated
+  breaking footer in the same squash-commit body.
+- Replaced the release doctor's workflow-wide runner substrings with exact
+  release-PR, qualification, authorization, and staging job runner validation,
+  including a false-positive test where an unrelated job still uses the
+  expected runner.
+- Scoped privileged runner discovery to the workflow's `jobs` mapping and
+  rejected duplicate privileged job definitions so top-level lookalikes cannot
+  satisfy the audit.
+- Kept P6.10 as the sole `NEXT` item; these local review fixes do not satisfy
+  the remaining administrator setup or disposable-package rehearsal gates.
+
+### 2026-08-04 — P6.10 review-branch conflict resolution
+
+- Rebased the Copilot follow-up onto the merged single-maintainer hardening and
+  dependency-advisory work, dropping the two release commits already present on
+  `master` instead of replaying or reverting them.
+- Adapted runner validation to the split release-PR, qualification,
+  authorization, and staging workflows while preserving exact Ubuntu 24.04,
+  macOS 15, Node 24.12.0, OSV, property-test, and checked-toolchain controls.
+- Passed all 53 release/security tests, 177 OSV exception validations, release
+  coherence and doctor checks, workflow formatting, and diff hygiene. P6.10
+  remains the sole `NEXT` item pending its external setup and rehearsal gates.
+
+### 2026-08-04 — P6.10 first-beta staging policy and dry-run evidence
+
+- Replaced the public disposable-package rehearsal with exact-tarball
+  `npm pack --dry-run`, `npm publish --dry-run`, and
+  `npm stage publish --dry-run` checks plus stage-only GitHub trusted-publisher
+  previews. All sixteen dry runs passed over a local four-package
+  `9.0.0-beta.0` candidate with the pinned npm 11.18.0 CLI and no
+  registry credentials. The local manifest SHA-512 was
+  `d8977e21abb704df0c72ed2ba5663e282f81b6e4be24d3ff6a87f9922eadfc22c09de1b04adf998e4c8817f37ce15e669cb714b82c2f983400d9417430526585`;
+  it is diagnostic evidence, not the future canonical Ubuntu qualification
+  digest.
+- Split the exact release policy into blocking `master` checks,
+  pull-request-only branch-protection checks, and advisory checks. Added
+  regression coverage that rejects PR-only or advisory checks in
+  `RELEASE_REQUIRED_CHECKS`, malformed or duplicate configuration, weak branch
+  protection, and drift from the exact check set.
+- Verified PR #7613's successful Dependency review and the successful
+  post-merge Scorecard run 30919216705, completing P6.9. P6.10 remains the sole
+  `NEXT` item: GitHub App/ruleset/environment administration, npm trusted
+  publishing, canonical Ubuntu qualification, private staging, Ben's WebAuthn
+  approvals, and public registry verification still have to succeed.
+
+### 2026-08-04 — P6.10 interactive release simplification
+
+- Rejected the staged design after confirming npm's initial-publication
+  prerequisite: `rxjs` has a public registry record, while
+  `@rxjs/observable-polyfill`, `@rxjs/test`, and `@rxjs/migrate` return 404 and
+  therefore cannot use npm staged publishing or trusted-publisher configuration
+  for their first version. The earlier dry runs did not contact the registry
+  and did not reveal that blocker.
+- Superseded D-057 with D-058. Deleted the GitHub App before any stage or
+  publication, then removed its repository private-key secret and App-ID
+  variable plus the obsolete `NPM_TOKEN`. The unrelated Firebase and Nx Cloud
+  secrets remain unchanged; no ReactiveX organization setting was changed.
+- Removed five privileged release workflows and the App, release-PR,
+  two-builder, candidate, OIDC, staging, typed-authorization, doctor, and
+  finalizer scripts. Retained ordinary CI, release readiness, CodeQL,
+  dependency review, OSV, Conventional Commit validation, and package gates.
+- Added `pnpm release:beta <9.0.0-beta.N>` with clean synchronized-`master`,
+  interactive-terminal, and no-environment-token guards; synchronized package
+  checks; local package gates; exact tarball SHA-512 display; npm publish dry
+  runs; exact-version confirmation; supporting-package-first/`rxjs`-last
+  publication; resumable integrity matching; and `next`/`latest` verification.
+- Passed 37 release, documentation, coherence, Conventional Commit, and OSV
+  tests; all four package build/type/import gates; workflow formatting; and
+  four exact-tarball npm publication dry runs. Nothing was published. P6.10
+  remains the sole `NEXT` item until the command publishes and verifies
+  `9.0.0-beta.0`, package access disallows automation tokens, and the immutable
+  GitHub Release is recorded.
+
+### 2026-08-05 — P6.11 callback receiver removal
+
+- Audited the complete RxJS production source and removed callback `thisArg`
+  overloads and `.call` dispatch from `every`, `filter`, `find`, `findIndex`,
+  `map`, and `partition`; no platform-polyfill protocol receiver binding was
+  changed.
+- Reworked focused and migrated tests to use ordinary closures or bound
+  callbacks, added negative public-type assertions, and classified the six
+  source-pinned RxJS 7 receiver cases as intentional divergences while
+  preserving their historical IDs.
+- Passed 750 source tests, both 76-test affected migrated suites, exact complete
+  cold/polyfill audit baselines, public types, lint, package/build/import and
+  migration freshness gates, the packaged fallback/native Chrome kernel, and
+  the release performance floor.
+- Recorded D-059, marked P6.11 `DONE`, and retained P6.10 as the sole `NEXT`
+  item.

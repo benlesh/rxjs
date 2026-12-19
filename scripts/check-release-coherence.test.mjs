@@ -17,11 +17,22 @@ function validInput() {
     ],
     skillProvenance: { packageName: '@rxjs/migrate', packageVersion: version },
     rootNodeEngine: '>=22.13.0',
-    nxReleaseProjects: ['packages/*'],
+    nxReleaseConfigured: false,
     preparePackagesCommand: 'pnpm nx run-many -t build --exclude rxjs.dev',
-    publishSource: ["'refs/heads/7.x': 'latest'", "'refs/heads/master': 'next'", "if (isPrerelease(tag)) { npmDistTag = 'next'; }"].join(
-      '\n'
-    ),
+    betaCommand: 'node scripts/release/beta.mjs',
+    betaSource: [
+      "{ name: '@rxjs/observable-polyfill', directory: 'packages/observable-polyfill' }",
+      "{ name: '@rxjs/test', directory: 'packages/test' }",
+      "{ name: '@rxjs/migrate', directory: 'packages/migrate' }",
+      "{ name: 'rxjs', directory: 'packages/rxjs' }",
+      "    '--tag',\n    'next',\n    '--access',\n    'public',",
+      "assert.equal(branch, 'master'",
+      'The release checkout must be clean.',
+      'Unset NPM_TOKEN and NODE_AUTH_TOKEN',
+      'npm publish dry runs',
+      'registry integrity did not match the local tarball',
+      'rxjs@latest unexpectedly resolves',
+    ].join('\n'),
     ciWorkflowSource: [
       "  push:\n    branches: ['master']",
       "node: '22.13.0'",
@@ -56,7 +67,6 @@ function validInput() {
       'pnpm --filter @rxjs/test run build',
       'pnpm --filter @rxjs/migrate run build',
     ].join('\n'),
-    publishWorkflowSource: ['node-version: 24', 'Verify release identity and distribution', 'Prepare packages for publishing'].join('\n'),
     safariDriverSource: "'safari:useSimulator': true\n'safari:deviceUDID'",
     wptRunnerSource: "'--binary-arg=--no-sandbox'",
   };
@@ -95,20 +105,20 @@ test('rejects manifest, dependency, runtime identity, and release-channel drift'
     types: './dist/commonjs/index.d.ts',
     default: './dist/commonjs/index.js',
   };
-  input.nxReleaseProjects = ['packages/rxjs'];
+  input.nxReleaseConfigured = true;
   input.preparePackagesCommand = 'pnpm nx run-many -t build';
-  input.publishSource = '';
+  input.betaCommand = '';
+  input.betaSource = '';
   input.ciWorkflowSource = '';
   input.tsWorkflowSource = '';
   input.wptWorkflowSource = '';
   input.readinessWorkflowSource = '';
-  input.publishWorkflowSource = '';
   input.safariDriverSource = '';
   input.wptRunnerSource = '';
 
   const errors = auditReleaseCoherence(input);
 
-  assert.ok(errors.length >= 26);
+  assert.ok(errors.length >= 24);
   assert.match(errors.join('\n'), /Release package versions differ/);
   assert.match(errors.join('\n'), /must declare rxjs/);
   assert.match(errors.join('\n'), /polyfill metadata reports/);
@@ -116,10 +126,9 @@ test('rejects manifest, dependency, runtime identity, and release-channel drift'
   assert.match(errors.join('\n'), /repository Node engine/);
   assert.match(errors.join('\n'), /legacy or target-specific/);
   assert.match(errors.join('\n'), /same dist\/esm files/);
+  assert.match(errors.join('\n'), /Nx release configuration must remain removed/);
   assert.match(errors.join('\n'), /must explicitly exclude rxjs\.dev/);
-  assert.match(errors.join('\n'), /7\.x branch/);
-  assert.match(errors.join('\n'), /master branch/);
-  assert.match(errors.join('\n'), /Tagged prereleases/);
+  assert.match(errors.join('\n'), /beta release command/);
   assert.match(errors.join('\n'), /Node 22\.13\.0/);
   assert.match(errors.join('\n'), /Node 26 lane/);
   assert.match(errors.join('\n'), /Mobile Safari/);
@@ -133,16 +142,31 @@ test('rejects documentation-site work from release workflows', () => {
   const input = validInput();
   input.ciWorkflowSource += '\npnpm --filter rxjs.dev run test';
   input.readinessWorkflowSource += '\npnpm --filter rxjs.dev run build';
-  input.publishWorkflowSource += '\npnpm --filter rxjs.dev run publish';
+  input.betaSource += '\npnpm --filter rxjs.dev run publish';
 
   assert.deepEqual(
     auditReleaseCoherence(input).filter((error) => error.includes('must not build, test, publish')),
     [
       'package CI must not build, test, publish, or otherwise reference rxjs.dev.',
       'release-readiness CI must not build, test, publish, or otherwise reference rxjs.dev.',
-      'publishing CI must not build, test, publish, or otherwise reference rxjs.dev.',
+      'interactive beta release must not build, test, publish, or otherwise reference rxjs.dev.',
     ]
   );
+});
+
+test('rejects removal of interactive beta release safeguards', () => {
+  const input = validInput();
+  input.betaSource = input.betaSource
+    .replace("{ name: 'rxjs', directory: 'packages/rxjs' }", '')
+    .replace("    '--tag',\n    'next',\n    '--access',\n    'public',", '')
+    .replace('Unset NPM_TOKEN and NODE_AUTH_TOKEN', '')
+    .replace('registry integrity did not match the local tarball', '');
+
+  const errors = auditReleaseCoherence(input).join('\n');
+  assert.match(errors, /interactive beta publishing.*rxjs/is);
+  assert.match(errors, /interactive beta publishing.*--tag.*next/is);
+  assert.match(errors, /interactive beta publishing.*NPM_TOKEN/is);
+  assert.match(errors, /interactive beta publishing.*registry integrity/is);
 });
 
 test('rejects removal of the clean-workspace release-package build', () => {
